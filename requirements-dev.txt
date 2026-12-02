@@ -1,0 +1,3 @@
+# Generado por Andamio: no editar. Se reescribe con andamio-actualizar.sh (ver README).
+pytest==8.3.4
+httpx==0.28.1
