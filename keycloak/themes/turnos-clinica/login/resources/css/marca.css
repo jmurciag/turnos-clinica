@@ -1,0 +1,108 @@
+/* Generado por Andamio: no editar. Tema de inicio de sesión de Turnos Clínica. */
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap");
+
+:root,
+html.pf-v5-theme-dark {
+  --marca-primario: #1976d2;
+  --marca-secundario: #9c27b0;
+  --marca-oscuro: #0b355e;
+  --marca-medio: #1564b3;
+  --marca-radio: 4px;
+  --pf-v5-global--primary-color--100: var(--marca-primario);
+  --pf-v5-global--primary-color--200: var(--marca-oscuro);
+  --pf-v5-global--link--Color: var(--marca-primario);
+  --pf-v5-global--link--Color--hover: var(--marca-oscuro);
+  --pf-v5-global--FontFamily--text: "Roboto", "Roboto", "Helvetica", "Arial", sans-serif;
+  --pf-v5-global--FontFamily--heading: "Roboto", "Roboto", "Helvetica", "Arial", sans-serif;
+  --pf-v5-global--FontFamily--sans-serif: "Roboto", "Roboto", "Helvetica", "Arial", sans-serif;
+}
+
+html.pf-v5-theme-dark {
+  --pf-v5-global--link--Color: #ffffff;
+  --pf-v5-global--link--Color--hover: #ffffff;
+}
+
+/* Fondo: degradado con el color de la app y un brillo suave. */
+.login-pf body,
+body#keycloak-bg {
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.18) 0, transparent 40%),
+    radial-gradient(circle at 85% 90%, color-mix(in srgb, var(--marca-secundario) 55%, transparent) 0, transparent 45%),
+    linear-gradient(135deg, var(--marca-oscuro), var(--marca-medio));
+  background-attachment: fixed;
+  min-height: 100%;
+}
+
+.pf-v5-c-login__container {
+  grid-template-columns: minmax(0, 28rem);
+}
+
+/* Encabezado: monograma, nombre de la app y eslogan sobre el fondo. */
+#kc-header-wrapper {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--pf-v5-global--FontFamily--heading);
+  color: #ffffff !important;
+}
+
+.marca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.marca-monograma {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: #ffffff;
+  color: var(--marca-primario);
+  font-size: 28px;
+  font-weight: 700;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.marca-nombre {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.marca-eslogan {
+  font-size: 15px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+/* Tarjeta del formulario. */
+.pf-v5-c-login__main {
+  border-radius: calc(var(--marca-radio) + 8px);
+  border-top: 4px solid var(--marca-secundario);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.pf-v5-c-login__main-header .pf-v5-c-title {
+  font-family: var(--pf-v5-global--FontFamily--heading);
+  font-weight: 700;
+}
+
+.pf-v5-c-form-control {
+  border-radius: var(--marca-radio);
+}
+
+.pf-v5-c-button.pf-m-primary {
+  background-color: var(--marca-primario);
+  border-radius: var(--marca-radio);
+  font-weight: 600;
+}
+
+.pf-v5-c-button.pf-m-primary:hover,
+.pf-v5-c-button.pf-m-primary:focus {
+  background-color: var(--marca-oscuro);
+}

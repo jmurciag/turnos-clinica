@@ -1,0 +1,51 @@
+{
+  "realm" : "turnos-clinica",
+  "displayName" : "Turnos Clínica",
+  "displayNameHtml" : "<div class=\"marca\"><span class=\"marca-monograma\">TC</span><span class=\"marca-nombre\">Turnos Clínica</span></div>",
+  "loginTheme" : "turnos-clinica",
+  "internationalizationEnabled" : true,
+  "supportedLocales" : [ "es" ],
+  "defaultLocale" : "es",
+  "enabled" : true,
+  "sslRequired" : "external",
+  "registrationAllowed" : false,
+  "loginWithEmailAllowed" : true,
+  "duplicateEmailsAllowed" : false,
+  "roles" : {
+    "realm" : [ {
+      "name" : "ANDAMIO_ADMIN",
+      "description" : "Administrador: puede todo, haya o no reglas"
+    } ]
+  },
+  "clients" : [ {
+    "clientId" : "turnos-clinica-frontend",
+    "name" : "Frontend de Turnos Clínica",
+    "enabled" : true,
+    "protocol" : "openid-connect",
+    "publicClient" : true,
+    "standardFlowEnabled" : true,
+    "directAccessGrantsEnabled" : false,
+    "implicitFlowEnabled" : false,
+    "redirectUris" : [ "http://localhost:5173/*" ],
+    "webOrigins" : [ "http://localhost:5173" ],
+    "attributes" : {
+      "pkce.code.challenge.method" : "S256",
+      "post.logout.redirect.uris" : "+"
+    }
+  } ],
+  "users" : [ {
+    "username" : "admin",
+    "enabled" : true,
+    "email" : "admin@turnos-clinica.local",
+    "emailVerified" : true,
+    "firstName" : "Administrador",
+    "lastName" : "Turnos Clínica",
+    "credentials" : [ {
+      "type" : "password",
+      "value" : "cambiar-esta-clave",
+      "temporary" : true
+    } ],
+    "requiredActions" : [ "UPDATE_PASSWORD" ],
+    "realmRoles" : [ "ANDAMIO_ADMIN" ]
+  } ]
+}

@@ -1,0 +1,32 @@
+# Generado por Andamio: entorno local para correr el backend (ver README, "Poner a funcionar la app").
+#   docker compose up -d      levanta todo
+#   docker compose down -v    lo baja y borra los datos
+# Puertos distintos de los de Andamio (5432, 8081) para poder tener los dos levantados.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: turnos_clinica
+      POSTGRES_USER: turnos_clinica
+      POSTGRES_PASSWORD: turnos_clinica
+    ports:
+      - "5433:5432"
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+
+  # Importa keycloak/realm.json la primera vez que arranca (si el realm ya existe, no lo toca) y monta
+  # el tema de inicio de sesión de la app (keycloak/themes). Consola: http://localhost:8180/admin (admin / admin).
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
+      - ./keycloak/themes/turnos-clinica:/opt/keycloak/themes/turnos-clinica:ro
+
+volumes:
+  datos-postgres:
