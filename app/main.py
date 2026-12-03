@@ -42,3 +42,5 @@ def salud():
 
 
 # Primero las extensiones (editables): sus rutas propias ganan sobre /{id} de las generadas.
+from app.configuracion.turnos import registrar_turnos
+registrar_turnos(app)
