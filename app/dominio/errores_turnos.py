@@ -44,5 +44,9 @@ class ConflictoSlotActivo(Exception):
     """El slot ya tiene un turno activo (índice uq_turno_horario_activo)."""
 
 
+class ConflictoCorreoPaciente(Exception):
+    """El correo ya existe (índice uq_paciente_correo). Sin el correo en el mensaje."""
+
+
 class ConflictoClaveIdempotencia(Exception):
     """La clave de idempotencia ya existe (pk_idempotencia_reserva)."""

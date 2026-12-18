@@ -1,7 +1,8 @@
 """Falsos en memoria para probar el caso de uso de reserva."""
+import threading
 from datetime import datetime, timezone
 
-from app.dominio.errores_turnos import ConflictoClaveIdempotencia, ConflictoSlotActivo
+from app.dominio.errores_turnos import ConflictoClaveIdempotencia, ConflictoCorreoPaciente, ConflictoSlotActivo
 from app.dominio.turnos import ClaveReserva, Horario, Turno
 
 
@@ -16,9 +17,29 @@ class RelojFijo:
 class PacientesFalso:
     def __init__(self, **subs: int):
         self.subs = subs
+        self.correos: dict[str, int] = {}
+        self.lock = threading.Lock()
+        self._seq_pacientes = 1000
+        # Simula la carrera: por_correo no ve al ganador hasta que registrar levanta el conflicto.
+        self.ocultar_correos = False
 
     def por_identidad(self, sub):
         return self.subs.get(sub)
+
+    def por_correo(self, correo_normalizado):
+        if self.ocultar_correos and not getattr(self, "_conflicto_visto", False):
+            return None
+        return self.correos.get(correo_normalizado)
+
+    def registrar(self, sub, nombre, correo_normalizado):
+        with self.lock:
+            if correo_normalizado in self.correos:
+                self._conflicto_visto = True
+                raise ConflictoCorreoPaciente()
+            self._seq_pacientes += 1
+            self.correos[correo_normalizado] = self._seq_pacientes
+            self.subs[sub] = self._seq_pacientes
+            return self._seq_pacientes
 
 
 class TurnosFalso:
