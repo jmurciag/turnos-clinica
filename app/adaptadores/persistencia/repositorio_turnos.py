@@ -5,7 +5,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.dominio.errores_turnos import ConflictoClaveIdempotencia, ConflictoSlotActivo
+from app.dominio.errores_turnos import (ConflictoClaveIdempotencia, ConflictoCorreoPaciente,
+                                         ConflictoSlotActivo)
 from app.dominio.turnos import ClaveReserva, Horario, Turno
 
 _COLUMNAS_TURNO = """t.id, t.horario_id, t.medico_id, t.paciente_id, h.inicio, t.estado
@@ -24,6 +25,27 @@ class RepositorioPacientesSql:
     def por_identidad(self, sub: str) -> int | None:
         return self._db.execute(text("SELECT id FROM paciente WHERE keycloak_sub = :sub"),
                                 {"sub": sub}).scalar()
+
+    def por_correo(self, correo_normalizado: str) -> int | None:
+        return self._db.execute(text("SELECT id FROM paciente WHERE correo = :c"),
+                                {"c": correo_normalizado}).scalar()
+
+    def registrar(self, sub: str, nombre: str, correo_normalizado: str) -> int:
+        try:
+            nuevo = self._db.execute(
+                text("INSERT INTO paciente (nombre, keycloak_sub, correo) VALUES (:n, :s, :c) RETURNING id"),
+                {"n": nombre, "s": sub, "c": correo_normalizado}).scalar()
+            self._db.commit()
+        except IntegrityError as e:
+            self._db.rollback()
+            nombre_constraint = getattr(getattr(getattr(e, "orig", None), "diag", None), "constraint_name", None)
+            if nombre_constraint == "uq_paciente_correo":
+                raise ConflictoCorreoPaciente() from None
+            raise
+        except Exception:
+            self._db.rollback()
+            raise
+        return nuevo
 
 
 class RepositorioTurnosSql:

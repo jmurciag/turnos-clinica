@@ -1,4 +1,4 @@
--- schema_turnos v1
+-- schema_turnos v2 (v2: columna paciente.correo; el índice único lo crea migracion_correo)
 SELECT pg_advisory_xact_lock(hashtext('__ESQUEMA__.schema_turnos'));
 CREATE SCHEMA IF NOT EXISTS "__ESQUEMA__";
 
@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS "__ESQUEMA__".paciente (
     nombre TEXT NOT NULL,
     keycloak_sub TEXT NOT NULL UNIQUE
 );
+
+ALTER TABLE "__ESQUEMA__".paciente ADD COLUMN IF NOT EXISTS correo TEXT;
 
 CREATE TABLE IF NOT EXISTS "__ESQUEMA__".horario_agenda (
     id BIGSERIAL PRIMARY KEY,

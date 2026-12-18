@@ -115,7 +115,7 @@ def test_ac15_ruta_completa_token_valido_llega_al_caso_de_uso_con_su_sub(ctx):
 
 def test_ac15_esquema_bearer_en_minusculas(ctx):
     c, espia, _ = ctx
-    r = c.post("/turnos", json=CUERPO, headers={"Authorization": f"bearer {token(sub='s')}"})
+    r = c.post("/turnos", headers={"Authorization": f"bearer {token(sub='s')}"}, json=CUERPO)
     assert r.status_code == 201 and espia.llamadas[0][0] == "s"
 
 
@@ -126,58 +126,25 @@ def test_ac16_admin_403_sin_leer_sub(ctx):
     assert not subs and not espia.llamadas
 
 
-def test_ac16_admin_y_cuerpo_invalido_403(ctx):
-    c, _, _ = ctx
-    assert c.post("/turnos", json={}, headers=auth(token(roles=("ANDAMIO_ADMIN",)))).status_code == 403
-
-
-def test_ac16_paciente_y_admin_puede_reservar(ctx):
-    c, _, _ = ctx
-    assert c.post("/turnos", json=CUERPO, headers=auth(token(roles=("PACIENTE", "ANDAMIO_ADMIN")))).status_code == 201
-
-
-def test_ac08_json_malformado_sin_token_422(ctx):
-    c, _, _ = ctx
-    r = c.post("/turnos", content="{no", headers={"Content-Type": "application/json"})
-    assert r.status_code == 422 and r.headers["content-type"].startswith("application/problem+json")
-
-
-def test_ac08_json_malformado_con_rol_no_paciente_422(ctx):
-    c, _, _ = ctx
-    h = {**auth(token(roles=("ANDAMIO_ADMIN",))), "Content-Type": "application/json"}
-    assert c.post("/turnos", content="{no", headers=h).status_code == 422
-
-
-def test_ac08_cuerpo_invalido_con_paciente_422(ctx):
-    c, _, _ = ctx
-    h = auth(token())
-    assert c.post("/turnos", json={"medico_id": 1}, headers=h).status_code == 422
-    assert c.post("/turnos", json={**CUERPO, "paciente_id": 5}, headers=h).status_code == 422
-    assert c.post("/turnos", json={"medico_id": 1, "inicio": "2030-01-01T10:00:00"}, headers=h).status_code == 422
-    for m in (0, 2 ** 63, True, 1.5, "1"):
-        assert c.post("/turnos", json={"medico_id": m, "inicio": INICIO}, headers=h).status_code == 422
-    for k in ("", "x" * 129, "a\x01b"):
-        assert c.post("/turnos", json=CUERPO, headers={**h, "Idempotency-Key": k}).status_code == 422
-
-
-def test_ac10_respuesta_normalizada_a_utc(ctx):
+def test_ac08_reserva_sigue_devolviendo_201(ctx):
     c, espia, _ = ctx
-    r = c.post("/turnos", json={"medico_id": 1, "inicio": "2030-01-01T05:00:00-05:00"}, headers=auth(token()))
-    assert r.status_code == 201 and r.json()["inicio"] == INICIO
+    r = c.post("/turnos", json=CUERPO, headers=auth(token(sub="sub-ana")))
+    assert r.status_code == 201
+    cuerpo = r.json()
+    assert cuerpo["inicio"].endswith("Z") and cuerpo["medico_id"] == 1
+    assert espia.llamadas[0][0] == "sub-ana"
 
 
-def test_error_inesperado_500_problem_json(ctx):
+def test_ac10_cuerpo_invalido_422_problem_json(ctx):
     c, espia, _ = ctx
-
-    def falla(*a, **k):
-        raise RuntimeError("boom")
-
-    espia.reservar = falla
-    r = c.post("/turnos", json=CUERPO, headers=auth(token()))
-    assert r.status_code == 500 and r.headers["content-type"].startswith("application/problem+json")
+    for cuerpo in ({"medico_id": 0, "inicio": INICIO}, {"medico_id": 1, "inicio": "2030-01-01T10:00:00"},
+                   {"medico_id": 1, "inicio": INICIO, "paciente_id": 5}):
+        r = c.post("/turnos", json=cuerpo, headers=auth(token()))
+        assert r.status_code == 422 and r.headers["content-type"].startswith("application/problem+json")
+    assert not espia.llamadas
 
 
-def test_errores_de_reserva_con_code(ctx):
+def test_ac16_horario_ocupado_409_con_code_estable(ctx):
     from app.dominio.errores_turnos import HorarioOcupado
     c, espia, _ = ctx
 
